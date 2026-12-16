@@ -242,7 +242,10 @@ src/
   → 오류 응답도 blob이라 text() → JSON 파싱해서 서버 메시지 표시 (errorMessage)
 
 ## 공통 UI (2026-10-29 정리)
-- 알림은 전부 useToast() + <Toast /> — alert() 금지 (confirm은 삭제 확인에만)
+- 알림은 전부 useToast() + <Toast /> — alert() 금지
+- 확인 창은 components/ConfirmDialog의 useConfirm() — window.confirm 금지 (2026-12-16, 회원·관리자 화면 공용)
+  → `if (!(await confirm({ title, message, confirmText, tone: 'danger' }))) return;` — 호출하는 함수는 async로
+  → ConfirmProvider는 index.tsx에서 App 전체를 감쌈. z-[70](시트 z-50·토스트 z-[60] 위), Esc는 캡처 단계에서 막아 뒤 시트가 같이 안 닫힘
 - 달별 메모는 서버: hooks/useServerNote(key, legacyKey) — GET/PUT /notes/{budget|planner}-YYYY-MM, 예전 localStorage 값은 처음 열 때 옮기고 지움
 - 이름 통일: 메뉴 = 페이지 제목 (지출 / 수입, 예산 설정, 현금 자산, 운동 기록, 월간 플래너, 오늘 플래너)
 - 홈 '투자 납입' 카드: 실적 = 지출 '투자' 분류 합계, 계획 = 투자 계좌에 연결된 예산 항목 합계
@@ -305,7 +308,7 @@ src/
 
 ## 투자 페이지 공통 (2026-10 개편 — 레퍼런스: 토스증권 / Daylio / 토스 설정)
 - 수익 색: 상승·강세 = rose(빨강), 하락·약세 = blue (한국 증시 관례) — 일기의 시장 분위기 칩도 동일
-- 피드백은 alert 대신 `components/Toast.tsx`의 useToast() + <Toast /> 사용 (confirm은 삭제 확인에만)
+- 피드백은 alert 대신 `components/Toast.tsx`의 useToast() + <Toast /> 사용, 확인은 useConfirm()
 - 종목 색 팔레트(HOLDING_COLORS / SEGMENT_COLORS)는 대시보드 도넛·종목 컬러바·설정 비중바가 같은 순서로 공유
 
 ## InvestDashboardPage 규칙

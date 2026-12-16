@@ -5,6 +5,7 @@ import { formatNumber, parseNumber, getCurrentSettleMonth, getSettleMonthForDate
 import { CashAccountSelect, ExpenseAccountField, SavingsBadge, SavingsSelect, SavingsOption, useExpenseLinks } from '../components/ExpenseLinkFields';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { Toast, useToast } from '../components/Toast';
+import { useConfirm } from '../components/ConfirmDialog';
 
 interface Income {
   id: number;
@@ -25,6 +26,7 @@ const BASE_BUDGET_TYPES = ['생활비', '비상금', '투자'];
 
 export const ExpensesPage = () => {
   const { toast, show } = useToast();
+  const confirm = useConfirm();
   const [activeTab, setActiveTab] = useState<'expense' | 'income'>('expense');
   const [selectedMonth, setSelectedMonth] = useState(getCurrentSettleMonth());
   const [monthOptions, setMonthOptions] = useState<string[]>([]);
@@ -229,7 +231,7 @@ export const ExpensesPage = () => {
   };
 
   const handleExpenseDelete = async (id: number) => {
-    if (!window.confirm('삭제하시겠습니까?')) return;
+    if (!(await confirm({ title: '이 지출을 삭제할까요?', message: '예산 소진율과 현금 잔액이 다시 계산돼요.', confirmText: '삭제', tone: 'danger' }))) return;
     try {
       await api.delete(`/daily-expenses/${id}`);
       fetchExpenses();
@@ -290,7 +292,7 @@ export const ExpensesPage = () => {
   };
 
   const handleIncomeDelete = async (id: number) => {
-    if (!window.confirm('삭제하시겠습니까?')) return;
+    if (!(await confirm({ title: '이 수입을 삭제할까요?', message: '현금 잔액이 다시 계산돼요.', confirmText: '삭제', tone: 'danger' }))) return;
     try {
       await api.delete(`/incomes/${id}`);
       fetchIncomes();

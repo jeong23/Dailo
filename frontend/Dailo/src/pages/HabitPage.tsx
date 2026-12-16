@@ -3,6 +3,7 @@ import api, { getStoredMemberId } from '../api/axios';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { Toast, useToast } from '../components/Toast';
 import { toYmd, todayYmd } from '../utils/format';
+import { useConfirm } from '../components/ConfirmDialog';
 
 interface Habit {
   id: number;
@@ -43,6 +44,7 @@ const DeleteIcon = () => (
 export const HabitPage = () => {
   const todayStr = todayYmd(); // 렌더마다 — 모듈 상수면 자정 지나도 안 바뀜
   const { toast, show } = useToast();
+  const confirm = useConfirm();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
@@ -192,7 +194,7 @@ export const HabitPage = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('이 습관을 삭제하시겠습니까? 기록도 모두 삭제됩니다.')) return;
+    if (!(await confirm({ title: '이 습관을 삭제할까요?', message: '체크해 둔 기록도 모두 삭제돼요.', confirmText: '삭제', tone: 'danger' }))) return;
     await api.delete(`/habits/${id}`);
     fetchHabits();
     fetchLogs(year, month);

@@ -7,6 +7,7 @@ import {
   AREA_LABELS, FIRST_RANK, HousingRegion, PaymentRecord, RECOGNIZE_CAP, REGION_LABEL, housingSummary, recentRounds, savingsSummary, toYmd,
 } from '../utils/savings';
 import { getSettleMonthForDate } from '../utils/format';
+import { useConfirm } from '../components/ConfirmDialog';
 
 // 적금 — 매달 붓는 정기적금. 고정비(사라지는 돈)와 달리 쌓이는 자산이라 따로 관리하고,
 // 현재 원금 합계는 자산 현황의 '적금' 칸에 자동으로 들어감.
@@ -55,6 +56,7 @@ export const SavingsPage = ({ embedded = false }: { embedded?: boolean }) => {
   const [form, setForm] = useState<Form | null>(null);
   const [saving, setSaving] = useState(false);
   const { toast, show } = useToast();
+  const confirm = useConfirm();
   useEscapeKey(form !== null, () => setForm(null));
   const today = toYmd(new Date());
 
@@ -128,7 +130,7 @@ export const SavingsPage = ({ embedded = false }: { embedded?: boolean }) => {
   };
 
   const remove = async () => {
-    if (!form?.id || !window.confirm(`"${form.name}"을(를) 삭제할까요? ${isHousing ? '해지했거나 당첨 후 정리할 때 쓰세요.' : '만기 수령 후 정리할 때 쓰세요.'}`)) return;
+    if (!form?.id || !(await confirm({ title: `"${form.name}"을(를) 삭제할까요?`, message: isHousing ? '해지했거나 당첨 후 정리할 때 쓰세요.' : '만기 수령 후 정리할 때 쓰세요.', confirmText: '삭제', tone: 'danger' }))) return;
     try {
       await api.delete(`/savings/${form.id}`);
       show('삭제했어요');

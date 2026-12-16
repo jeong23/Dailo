@@ -5,6 +5,7 @@ import { Toast, useToast } from './Toast';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { BODY_PARTS, BODY_PART_COLOR, EXERCISE_LIBRARY, BodyPart, getBodyPart, estimate1RM } from '../utils/bodyPart';
 import { getExerciseInfo, exerciseImages, ART_CREDIT, PHOTO_CREDIT } from '../utils/exerciseInfo';
+import { useConfirm } from './ConfirmDialog';
 
 // ── 타입 ──────────────────────────────────────────────
 type SetType = 'NORMAL' | 'WARMUP' | 'DROP' | 'FAILURE';
@@ -558,6 +559,7 @@ export const WeightTab: React.FC = () => {
   const [editingRoutine, setEditingRoutine] = useState<WorkoutRoutine | null>(null);
   useEscapeKey(editingRoutine !== null, () => setEditingRoutine(null));
   const { toast, show } = useToast();
+  const confirm = useConfirm();
   const rest = useRestTimer();
 
   const fetchAll = useCallback(async () => {
@@ -593,15 +595,15 @@ export const WeightTab: React.FC = () => {
 
   const dirty = snapshotOf(blocks, logMemo) !== snapshotOf(selectedLog ? groupSetsToBlocks(selectedLog.sets) : [], selectedLog?.memo || '');
 
-  const confirmLeave = () => !dirty || window.confirm('저장하지 않은 운동 기록이 있어요. 이동할까요?');
+  const confirmLeave = async () => !dirty || confirm({ title: '저장하지 않은 운동 기록이 있어요', message: '이동하면 지금 입력한 세트가 사라져요.', confirmText: '저장 안 하고 이동', cancelText: '계속 기록하기', tone: 'danger' });
 
-  const selectDate = (ymd: string) => {
-    if (ymd === selectedDate || !confirmLeave()) return;
+  const selectDate = async (ymd: string) => {
+    if (ymd === selectedDate || !(await confirmLeave())) return;
     setSelectedDate(ymd);
   };
 
-  const moveMonth = (d: number) => {
-    if (!confirmLeave()) return;
+  const moveMonth = async (d: number) => {
+    if (!(await confirmLeave())) return;
     let m = view.month + d, y = view.year;
     if (m > 12) { m = 1; y++; }
     if (m < 1) { m = 12; y--; }
@@ -695,8 +697,8 @@ export const WeightTab: React.FC = () => {
     }));
   };
 
-  const removeExerciseBlock = (bi: number) => {
-    if (!window.confirm(`${blocks[bi].exerciseName}을(를) 오늘 운동에서 뺄까요?`)) return;
+  const removeExerciseBlock = async (bi: number) => {
+    if (!(await confirm({ title: `${blocks[bi].exerciseName}을(를) 오늘 운동에서 뺄까요?`, message: '이 종목에 적은 세트도 함께 빠져요.', confirmText: '빼기', tone: 'danger' }))) return;
     setBlocks(prev => prev.filter((_, i) => i !== bi)
       .map((b, i) => ({ ...b, sortOrder: i, sets: b.sets.map(s => ({ ...s, exerciseSortOrder: i })) })));
   };
@@ -738,8 +740,8 @@ export const WeightTab: React.FC = () => {
     if (done) rest.start();
   };
 
-  const startFromRoutine = (routine: WorkoutRoutine) => {
-    if (blocks.length > 0 && !window.confirm(`지금 기록을 "${routine.name}" 루틴으로 바꿀까요?`)) return;
+  const startFromRoutine = async (routine: WorkoutRoutine) => {
+    if (blocks.length > 0 && !(await confirm({ title: `"${routine.name}" 루틴으로 바꿀까요?`, message: '지금 화면에 있는 종목·세트 대신 루틴 종목으로 채워요.', confirmText: '바꾸기' }))) return;
     const newBlocks: ExerciseBlock[] = routine.exercises.map((ex, i) => {
       const prev = previousOf(ex.exerciseName)?.sets || [];
       return {
@@ -781,7 +783,7 @@ export const WeightTab: React.FC = () => {
   };
 
   const deleteCurrentLog = async () => {
-    if (!selectedLog?.id || !window.confirm(`${dateLabel(selectedDate)} 운동 기록을 삭제할까요?`)) return;
+    if (!selectedLog?.id || !(await confirm({ title: `${dateLabel(selectedDate)} 운동 기록을 삭제할까요?`, message: '이 날 적은 모든 세트와 메모가 사라져요.', confirmText: '삭제', tone: 'danger' }))) return;
     try {
       await api.delete(`/workouts/logs/${selectedLog.id}`);
       show('삭제했어요');
@@ -823,7 +825,7 @@ export const WeightTab: React.FC = () => {
   };
 
   const deleteRoutine = async (r: WorkoutRoutine) => {
-    if (!window.confirm(`"${r.name}" 루틴을 삭제할까요?`)) return;
+    if (!(await confirm({ title: `"${r.name}" 루틴을 삭제할까요?`, message: '이미 적은 운동 기록은 그대로 남아요.', confirmText: '삭제', tone: 'danger' }))) return;
     try {
       await api.post('/workouts/routines', toRoutinePayload(routines.filter(x => x.id !== r.id)));
       setEditingRoutine(null);

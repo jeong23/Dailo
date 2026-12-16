@@ -9,6 +9,7 @@ import { ACCOUNT_TYPES, liquidityOf } from '../utils/accountLiquidity';
 import { PRESETS, PresetAnswers, StrategyPreset, defaultPurpose, recommendPreset, splitContribution } from '../utils/strategyPresets';
 import { PURPOSE_OPTIONS } from '../utils/goalRisk';
 import { DEFAULT_THEMES, THEME_COLORS, guessThemeIndex } from '../utils/themeDefaults';
+import { useConfirm } from '../components/ConfirmDialog';
 
 interface Holding {
   id?: number; ticker: string; targetPct: number; sortOrder: number; avgPurchasePrice?: number; shares?: number; stockCode?: string | null;
@@ -140,6 +141,7 @@ export const InvestSettingsPage = ({ embedded = false }: { embedded?: boolean })
   const [rebalance, setRebalance] = useState(true);
   const [savingMode, setSavingMode] = useState(false);
   const { toast, show } = useToast();
+  const confirm = useConfirm();
 
   // 세액공제 추천 — 회원의 최신 실수령액(월별 예산) + 서버에 저장된 계산기 입력으로 여기서 직접 계산
   const [taxSummary, setTaxSummary] = useState<TaxCalcResult | null>(null);
@@ -277,9 +279,9 @@ export const InvestSettingsPage = ({ embedded = false }: { embedded?: boolean })
     setAccounts(prev => [...prev, { name: '', type: 'GENERAL', targetPct: Math.max(0, 100 - accountPctSum), sortOrder: prev.length, holdings: [] }]);
   };
 
-  const removeAccount = (i: number) => {
+  const removeAccount = async (i: number) => {
     const acc = accounts[i];
-    if ((acc.id || acc.holdings.length > 0) && !window.confirm(`"${acc.name || '이 계좌'}"를 삭제할까요? 저장하면 종목과 납입 기록도 함께 사라질 수 있어요.`)) return;
+    if ((acc.id || acc.holdings.length > 0) && !(await confirm({ title: `"${acc.name || '이 계좌'}"를 삭제할까요?`, message: '저장하면 종목과 납입 기록도 함께 사라질 수 있어요.', confirmText: '삭제', tone: 'danger' }))) return;
     setAccounts(prev => prev.filter((_, idx) => idx !== i));
   };
 

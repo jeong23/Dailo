@@ -4,6 +4,7 @@ import { formatDot, Notice, NOTICE_CATEGORY, NoticeCategory } from '../../api/si
 import { Toast, useToast } from '../../components/Toast';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { AdminError, AdminHeader, card } from './AdminLayout';
+import { useConfirm } from '../../components/ConfirmDialog';
 
 // 공지 관리 — 홈페이지 '소식'과 앱 팝업에 나가는 글. 작성·수정·삭제는 변경 이력에 남음
 
@@ -122,6 +123,7 @@ export const AdminNoticesPage = () => {
   const [err, setErr] = useState<number | undefined | null>(null);
   const [editing, setEditing] = useState<Form | null>(null);
   const { toast, show } = useToast();
+  const confirm = useConfirm();
 
   const load = useCallback(() => {
     api.get('/admin/notices').then(r => { setItems(r.data.data); setErr(null); }).catch(e => setErr(e?.response?.status));
@@ -129,7 +131,7 @@ export const AdminNoticesPage = () => {
   useEffect(load, [load]);
 
   const remove = async (n: Notice) => {
-    if (!window.confirm(`'${n.title}' 공지를 지울까요? 되돌릴 수 없어요.`)) return;
+    if (!(await confirm({ title: '공지를 지울까요?', message: <><b className="text-slate-700 dark:text-slate-200">{n.title}</b><br />지운 공지는 되돌릴 수 없고, 홈·소식·팝업에서 바로 사라져요.</>, confirmText: '지우기', tone: 'danger' }))) return;
     try { await api.delete(`/admin/notices/${n.id}`); show('공지를 지웠어요.'); load(); }
     catch (e: any) { show(e?.response?.data?.message || '지우지 못했어요.', 'error'); }
   };

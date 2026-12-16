@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { Toast, useToast } from '../components/Toast';
+import { useConfirm } from '../components/ConfirmDialog';
 
 interface Diary {
   id: number; date: string; marketMood: string; myEmotion: string;
@@ -49,6 +50,7 @@ export const InvestDiaryPage = () => {
   const [saving, setSaving] = useState(false);
   const cardRefs = useRef<Record<number, HTMLElement | null>>({});
   const { toast, show } = useToast();
+  const confirm = useConfirm();
   useEscapeKey(showForm, () => setShowForm(false));
 
   const fetchDiaries = async () => {
@@ -110,7 +112,7 @@ export const InvestDiaryPage = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('이 일기를 삭제할까요?')) return;
+    if (!(await confirm({ title: '이 일기를 삭제할까요?', message: '지운 일기는 되돌릴 수 없어요.', confirmText: '삭제', tone: 'danger' }))) return;
     try {
       await api.delete(`/invest/diary/${id}`);
       show('삭제했어요');

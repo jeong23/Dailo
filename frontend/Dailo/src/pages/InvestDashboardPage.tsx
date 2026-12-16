@@ -11,6 +11,7 @@ import { checkGoal, isSafeHolding, purposeLabel } from '../utils/goalRisk';
 import { rebalanceByTheme } from '../utils/themeRebalance';
 import { Blocker, PickStyle, ThemeBreakdown, ThemeTodo, themeColor } from '../components/invest/ThemePanels';
 import { Toast, useToast } from '../components/Toast';
+import { useConfirm } from '../components/ConfirmDialog';
 
 interface DashHolding {
   recordId: number; holdingId: number; ticker: string; stockCode: string | null;
@@ -241,6 +242,7 @@ export const InvestDashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
   const { toast, show } = useToast();
+  const confirm = useConfirm();
 
   // 입력 바텀시트: 계좌 단위로 열어서 종목별 현재가/이달 납입을 한 번에 입력
   const [sheetAccId, setSheetAccId] = useState<number | null>(null);
@@ -424,7 +426,7 @@ export const InvestDashboardPage = () => {
   };
 
   const undoTrade = async (t: Trade) => {
-    if (!window.confirm(`${t.ticker} ${t.side === 'BUY' ? '매수' : '매도'} ${t.shares}주 체결을 되돌릴까요? 보유 수량·평균단가가 체결 전으로 돌아가요.`)) return;
+    if (!(await confirm({ title: `${t.ticker} ${t.side === 'BUY' ? '매수' : '매도'} ${t.shares}주 체결을 되돌릴까요?`, message: '보유 수량·평균단가가 체결 전으로 돌아가요.', confirmText: '되돌리기', tone: 'danger' }))) return;
     try {
       await api.delete(`/invest/trades/${t.id}`);
       show('되돌렸어요');

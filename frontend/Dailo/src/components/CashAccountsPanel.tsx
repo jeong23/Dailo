@@ -5,6 +5,7 @@ import { useEscapeKey } from '../hooks/useEscapeKey';
 import { Toast, useToast } from './Toast';
 import { getCurrentSettleMonth } from '../utils/format';
 import { CashAccount, CashAssetEntry } from '../types';
+import { useConfirm } from './ConfirmDialog';
 
 // 내 계좌 > 현금 — 입출금·CMA·파킹통장을 계좌별로 등록
 //  잔액 = 기준 잔액(마지막으로 맞춘 값) + 그 뒤 지출·수입·월급·고정비·적금 납입·만기 (서버 CashFlow 계산) → 현금 자산 추이·자산 현황도 같은 값
@@ -31,6 +32,7 @@ export const CashAccountsPanel = () => {
   const [form, setForm] = useState<Form | null>(null);
   const [busy, setBusy] = useState(false);
   const { toast, show } = useToast();
+  const confirm = useConfirm();
   useEscapeKey(form !== null, () => setForm(null));
   const settleMonth = getCurrentSettleMonth();
   const q = `?settleMonth=${settleMonth}`;
@@ -70,7 +72,7 @@ export const CashAccountsPanel = () => {
   };
 
   const remove = async () => {
-    if (!form?.id || !window.confirm(`'${form.name}' 계좌를 삭제할까요?`)) return;
+    if (!form?.id || !(await confirm({ title: `'${form.name}' 계좌를 삭제할까요?`, message: '이 계좌 잔액은 현금 자산 합계에서 빠져요.', confirmText: '삭제', tone: 'danger' }))) return;
     setBusy(true);
     try {
       await api.delete(`/cash-accounts/${form.id}${q}`);

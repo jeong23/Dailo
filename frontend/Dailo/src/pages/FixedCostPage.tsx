@@ -3,6 +3,7 @@ import api from '../api/axios';
 import { formatNumber, parseNumber } from '../utils/format';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { Toast, useToast } from '../components/Toast';
+import { useConfirm } from '../components/ConfirmDialog';
 
 type CostType = 'RECURRING' | 'INSTALLMENT';
 type InstallmentStatus = 'UPCOMING' | 'ONGOING' | 'DONE';
@@ -52,6 +53,7 @@ const installmentLabel = (item: FixedCost) => {
 
 export const FixedCostPage = () => {
   const { toast, show } = useToast();
+  const confirm = useConfirm();
   const [fixedCosts, setFixedCosts] = useState<FixedCost[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<FixedCost | null>(null);
@@ -153,7 +155,7 @@ export const FixedCostPage = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('삭제하시겠습니까?')) return;
+    if (!(await confirm({ title: '이 고정비를 삭제할까요?', message: '지운 고정비는 되돌릴 수 없어요.', confirmText: '삭제', tone: 'danger' }))) return;
     try {
       await api.delete(`/fixed-costs/${id}`);
       fetchData();
