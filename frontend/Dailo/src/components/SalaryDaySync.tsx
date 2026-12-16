@@ -13,6 +13,9 @@ export const SalaryDaySync = () => {
     if (!memberId) return;
     api.get(`/members/${memberId}`).then(res => {
       sessionStorage.setItem(FLAG, '1');
+      // 관리자 메뉴 표시 여부도 서버 role로 맞춤 (DB에서 관리자로 바꾼 뒤 다시 로그인 안 해도 보이게)
+      const role = res.data?.data?.role;
+      if (role) localStorage.setItem('isAdmin', String(role === 'ADMIN'));
       const day = res.data?.data?.salaryDay;
       if (typeof day !== 'number' || day < 1 || day > 31) return;
       if (localStorage.getItem('salaryDay') !== String(day)) {

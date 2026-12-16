@@ -24,7 +24,10 @@ src/
 ## 페이지 구성
 | 경로 | 컴포넌트 | 설명 |
 |------|----------|------|
-| / | DashboardHome (App.tsx) | 대시보드 메인 |
+| / | LandingPage | **대표 홈페이지** (로그인 불필요, 2026-12-16) |
+| /notices, /notices/:id | NoticesPage | 소식(공지) 목록·본문 — 로그인 불필요 |
+| /my | DashboardHome (App.tsx) | 서비스 첫 화면(마이페이지 대시보드) — 로그인·가입 후 여기로 |
+| /admin, /admin/members·notices·settings·logs | pages/admin/* | 관리자 페이지 (AdminLayout, member.role=ADMIN) |
 | /login | LoginPage | JWT 로그인 |
 | /signup | SignupPage | 회원가입 (가입 후 바로 로그인) |
 | /expenses | ExpensesPage | 지출/수입 통합 관리 (탭) |
@@ -209,6 +212,20 @@ src/
   → 활동은 localStorage 'lastActivity'(탭 공유, 15초 스로틀), 55분부터 카운트다운 시트, 60분 endSession('timeout') → 로그인 화면 안내 문구
   → 토큰 남은 시간 30분 미만이면 /auth/refresh — 서버 토큰도 1시간이라 둘 다 같이 바꿔야 함(IDLE_LIMIT_MS ↔ JwtUtil.EXPIRATION_MS)
   → 로그아웃은 항상 endSession()/logout() — localStorage 키를 직접 지우지 말 것. 401은 axios 인터셉터가 endSession('expired')
+
+## 대표 홈페이지 · 관리자 페이지 (2026-12-16 — mineholdings 구조 참고)
+- `/` = LandingPage(공개), 서비스 대시보드는 `/my` — 앱 안 '홈' 링크·로고·로그인 후 이동은 전부 /my. 나머지 서비스 경로는 그대로
+  → 알 수 없는 서비스 경로는 /my로. PWA start_url도 /my
+  → 새 공개 페이지는 SiteHeader/SiteFooter(components/site/SiteChrome), 앱 Layout 안 씀
+- 홈페이지 화면 미리보기는 components/site/Mockups(예시 숫자, 이미지 대신 JSX) — 실제 회원 데이터 금지. 월말 예측 체험은 utils/forecast·settlePeriod 그대로 사용
+  → 스크롤 등장 효과는 `.reveal`(index.css) + useReveal, prefers-reduced-motion이면 바로 보임
+- 공개 설정·공지: api/site.ts — fetchPublicConfig(탭당 1회 캐시)·usePublicConfig, /api/public/**
+- 자동 로그아웃 시간은 관리자 설정(5~60분) — utils/session.ts idleMinutes()가 localStorage 'idleMinutes'(SessionTimeout이 서버 값으로 갱신) 사용. IDLE_LIMIT_MS 상수 없음
+  → 경고 창은 끝나기 5분 전(10분 이하면 1분 전). 로그인 화면 timeout 문구도 같은 분
+- 관리자 메뉴 표시: localStorage 'isAdmin'(로그인 응답 admin, SalaryDaySync가 role로 갱신) — 표시용일 뿐, 권한은 서버
+  → 회원 목록은 계정 정보만(금융 데이터 없음), 권한 변경 UI 없음. 설정 변경은 사유 필수 → 변경 이력
+- 앱 공지 팝업: components/NoticePopup(Layout) — popup 공지 중 안 닫은 최신 1개, '다시 보지 않기'=localStorage noticePopupSeen
+- 회원가입 받기 OFF면 홈·로그인·가입 화면 안내 + 가입 버튼 비활성 (서버도 POST /members 403)
 
 ## 회원가입 (/signup, 2026-11-03)
 - SignupPage: 아이디·이름·비밀번호·확인·월급일 → POST /members → 바로 /auth/login 후 홈으로. 로그인 화면 하단 '회원가입' 링크

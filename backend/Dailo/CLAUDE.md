@@ -345,3 +345,12 @@ com.dailo.app
   → 금액은 프론트 자산 현황 계산값(시세 반영 투자 평가금액·적금 원금 계산이 프론트에 있어서) — 서버는 0 이상·1000조 이하만 검증
 - 회원 데이터 테이블이라 MemberPurgeService·DataExportService(현금·적금 묶음)에 포함
 
+
+## 대표 홈페이지 · 관리자 API (2026-12-16, V4__site_admin.sql)
+- 테이블: notice(공지 — popup·pinned·published), app_setting(키-값), admin_log(관리자 변경 이력), member.last_login_at(로그인 때 touchLogin)
+  → 셋 다 회원 FK 없음(작성자 = 아이디 문자열) → 탈퇴 파기 대상 아님, MemberPurgeServiceTest SHARED_TABLES에 있음
+- SecurityConfig: GET /api/public/** permitAll, /api/admin/** hasRole('ADMIN'). SPA 경로 /my, /notices(/{id}), /admin/* 추가 (SpaController도)
+- 설정 키는 AppSettingService.Key가 단일 소스(라벨·설명·범위·기본값) — idle_minutes 5~60(상한 = JwtUtil 1시간), signup_open
+  → 변경은 AdminService.changeSetting: 사유 필수, 같은 값 400, admin_log에 '이전 → 새 값' (테스트 AdminSettingTest)
+- 관리자 대시보드 이용 현황은 AdminService.USAGE_TABLES 고정 목록의 전체 COUNT — 회원별 금융 데이터는 관리자 API로 내보내지 않음
+- 로그인 응답 LoginResponse.admin(boolean) — 프론트 메뉴 표시용

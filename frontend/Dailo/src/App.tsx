@@ -22,6 +22,14 @@ import { AllocationPage } from './pages/AllocationPage';
 import { SavingsPage } from './pages/SavingsPage';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
+import { LandingPage } from './pages/LandingPage';
+import { NoticesPage } from './pages/NoticesPage';
+import { AdminLayout } from './pages/admin/AdminLayout';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminMembersPage } from './pages/admin/AdminMembersPage';
+import { AdminNoticesPage } from './pages/admin/AdminNoticesPage';
+import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+import { AdminLogsPage } from './pages/admin/AdminLogsPage';
 import { isAuthenticated } from './api/axios';
 import { expireStaleSession } from './utils/session';
 import { BudgetType, DailyExpense, Category, DashboardSummary, DailyStats, CategoryStats } from './types';
@@ -1000,13 +1008,33 @@ function App() {
   return (
     <Router>
       <Routes>
+        {/* 대표 홈페이지·소식 — 로그인 없이 */}
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/notices" element={<NoticesPage />} />
+        <Route path="/notices/:id" element={<NoticesPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        {/* 관리자 — 로그인 필요, 권한은 서버가 확인(/api/admin/** ROLE_ADMIN) */}
+        <Route path="/admin/*" element={
+          <PrivateRoute>
+            <AdminLayout>
+              <Routes>
+                <Route path="/" element={<AdminDashboardPage />} />
+                <Route path="/members" element={<AdminMembersPage />} />
+                <Route path="/notices" element={<AdminNoticesPage />} />
+                <Route path="/settings" element={<AdminSettingsPage />} />
+                <Route path="/logs" element={<AdminLogsPage />} />
+                <Route path="*" element={<Navigate to="/admin" replace />} />
+              </Routes>
+            </AdminLayout>
+          </PrivateRoute>
+        } />
+        {/* 서비스(마이페이지) — 로그인 후. 첫 화면은 /my */}
         <Route path="/*" element={
           <PrivateRoute>
             <Layout>
               <Routes>
-                <Route path="/" element={<DashboardHome />} />
+                <Route path="/my" element={<DashboardHome />} />
                 <Route path="/expenses" element={<ExpensesPage />} />
                 <Route path="/settings" element={<BudgetSettingsPage />} />
                 <Route path="/fixed-costs" element={<FixedCostPage />} />
@@ -1026,6 +1054,7 @@ function App() {
                 <Route path="/assets" element={<AllocationPage />} />
                 <Route path="/allocation" element={<Navigate to="/assets" replace />} />
                 <Route path="/savings" element={<SavingsPage />} />
+                <Route path="*" element={<Navigate to="/my" replace />} />
               </Routes>
             </Layout>
           </PrivateRoute>

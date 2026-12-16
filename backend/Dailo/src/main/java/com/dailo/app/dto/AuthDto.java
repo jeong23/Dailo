@@ -30,5 +30,6 @@ public class AuthDto {
         private Long memberId;
         private String name;
         private Integer salaryDay;
+        private boolean admin;   // 화면에 '관리자' 메뉴를 보일지 — 권한 확인은 서버(/api/admin/** hasRole ADMIN)가 함
     }
 }

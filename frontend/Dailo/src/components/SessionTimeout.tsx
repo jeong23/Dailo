@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api/axios';
 import {
-  IDLE_LIMIT_MS, WARN_BEFORE_MS, REFRESH_WHEN_LEFT_MS,
+  TOKEN_LIFETIME_MS, REFRESH_WHEN_LEFT_MS, idleLimitMs, idleMinutes, warnBeforeMs, setIdleMinutes,
   markActivity, lastActivity, tokenExpiresAt, isSessionAlive, endSession,
 } from '../utils/session';
+import { fetchPublicConfig } from '../api/site';
 
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove'] as const;
 const WRITE_THROTTLE_MS = 15 * 1000;
 
-// 1시간 무활동 자동 로그아웃 — Layout(로그인한 화면)에 한 번만 렌더
-// 활동 → lastActivity 기록 + 토큰 남은 시간이 30분 아래면 연장 / 55분부터 경고 시트 / 60분이면 로그아웃
+// 무활동 자동 로그아웃 — Layout(로그인한 화면)에 한 번만 렌더. 시간은 관리자 설정(utils/session idleMinutes)
+// 활동 → lastActivity 기록 + 토큰 남은 시간이 30분 아래면 연장 / 끝나기 5분(짧으면 1분) 전부터 경고 시트 / 시간 되면 로그아웃
 export const SessionTimeout = () => {
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
   const lastWrite = useRef(0);
@@ -20,7 +21,7 @@ export const SessionTimeout = () => {
     const exp = tokenExpiresAt(localStorage.getItem('token'));
     const left = exp === null ? null : exp - Date.now();
     // 30분 미만 남음 → 연장 / 1시간보다 많이 남음 = 예전 30일 토큰 → 1시간 토큰으로 교체
-    if (refreshing.current || left === null || (left > REFRESH_WHEN_LEFT_MS && left <= IDLE_LIMIT_MS + 60 * 1000)) return;
+    if (refreshing.current || left === null || (left > REFRESH_WHEN_LEFT_MS && left <= TOKEN_LIFETIME_MS + 60 * 1000)) return;
     refreshing.current = true;
     try {
       const res = await api.post('/auth/refresh');
@@ -50,6 +51,8 @@ export const SessionTimeout = () => {
     }
     markActivity();
     lastWrite.current = Date.now();
+    // 관리자가 바꾼 자동 로그아웃 시간 반영 (다음 tick부터)
+    fetchPublicConfig().then(c => setIdleMinutes(c.idleMinutes));
 
     ACTIVITY_EVENTS.forEach(e => window.addEventListener(e, onActivity, { passive: true }));
 
@@ -59,12 +62,13 @@ export const SessionTimeout = () => {
         return;
       }
       const idle = Date.now() - lastActivity();
-      if (idle >= IDLE_LIMIT_MS) {
+      const limit = idleLimitMs();
+      if (idle >= limit) {
         endSession('timeout');
       } else {
-        const warn = idle >= IDLE_LIMIT_MS - WARN_BEFORE_MS;
+        const warn = idle >= limit - warnBeforeMs();
         warningOpen.current = warn;
-        setRemainingMs(warn ? IDLE_LIMIT_MS - idle : null);
+        setRemainingMs(warn ? limit - idle : null);
       }
     };
     const timer = setInterval(tick, 1000);
@@ -96,7 +100,7 @@ export const SessionTimeout = () => {
         <p className="text-4xl mb-3" aria-hidden>⏰</p>
         <h3 id="session-timeout-title" className="text-lg font-bold text-slate-900 dark:text-dark-text">곧 자동 로그아웃돼요</h3>
         <p className="text-sm text-slate-500 dark:text-dark-muted mt-1.5">
-          1시간 동안 사용하지 않으면 로그아웃돼요.
+          {idleMinutes()}분 동안 사용하지 않으면 로그아웃돼요.
         </p>
         <p className="text-3xl font-bold tabular-nums text-rose-500 my-4">{mmss}</p>
         <div className="flex gap-3">

@@ -21,7 +21,7 @@ import static org.mockito.Mockito.*;
 // 탈퇴 회원 삭제: 회원 데이터 테이블을 하나라도 빠뜨리면 고아 데이터(개인정보)가 남는다
 class MemberPurgeServiceTest {
 
-    private static final Set<String> SHARED_TABLES = Set.of("member", "category"); // 회원 소유 아님
+    private static final Set<String> SHARED_TABLES = Set.of("member", "category", "notice", "app_setting", "admin_log"); // 회원 소유 아님 (공지·서비스 설정·관리자 이력은 아이디 문자열만)
 
     @Test
     void 모든_엔티티_테이블이_삭제_목록에_있다() throws Exception {

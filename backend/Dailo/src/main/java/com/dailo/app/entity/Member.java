@@ -35,6 +35,10 @@ public class Member extends BaseEntity {
     @Column
     private LocalDateTime deletedAt;
 
+    // 마지막 로그인 시각 — 관리자 대시보드 '최근 접속' (V4)
+    @Column
+    private LocalDateTime lastLoginAt;
+
     public void update(String username, String password, String name, String role, Integer salaryGross, Integer salaryDay) {
         this.username = username;
         this.password = password;
@@ -46,6 +50,10 @@ public class Member extends BaseEntity {
 
     public void withdraw() {
         this.deletedAt = LocalDateTime.now();
+    }
+
+    public void touchLogin() {
+        this.lastLoginAt = LocalDateTime.now();
     }
 
     public void restore() {

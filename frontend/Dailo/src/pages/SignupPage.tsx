@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { markActivity } from '../utils/session';
+import { usePublicConfig } from '../api/site';
 
 // 입력 규칙 — 백엔드 MemberService.create와 같은 기준
 const USERNAME_RE = /^[a-z0-9_]{4,20}$/;
@@ -24,6 +25,7 @@ const Field = ({ label, hint, error, children }: { label: string; hint?: string;
 
 export const SignupPage = () => {
   const navigate = useNavigate();
+  const config = usePublicConfig();   // 관리자가 '회원가입 받기'를 끄면 안내 (서버도 403으로 막음)
   const [username, setUsername] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -55,13 +57,14 @@ export const SignupPage = () => {
       await api.post('/members', { username, name: name.trim(), password, salaryDay });
       // 가입 직후 바로 로그인
       const res = await api.post('/auth/login', { username, password });
-      const { token, memberId, name: memberName, salaryDay: day } = res.data.data;
+      const { token, memberId, name: memberName, salaryDay: day, admin } = res.data.data;
       localStorage.setItem('token', token);
       localStorage.setItem('memberId', String(memberId));
       localStorage.setItem('memberName', memberName);
       localStorage.setItem('salaryDay', String(day ?? 25));
+      localStorage.setItem('isAdmin', String(!!admin));
       markActivity();
-      navigate('/', { replace: true });
+      navigate('/my', { replace: true });
     } catch (err: any) {
       if (!err?.response) setServerError('서버에 연결할 수 없어요. 네트워크 연결을 확인하세요.');
       else setServerError(err.response.data?.message || `가입에 실패했어요. (${err.response.status})`);
@@ -73,10 +76,17 @@ export const SignupPage = () => {
     <div className="min-h-[100dvh] flex items-center justify-center bg-slate-50 dark:bg-dark-bg px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <img src="/dailo_logo_nobg.png" alt="Dailo" className="h-10 w-auto object-contain mx-auto mb-2 dark:brightness-200" />
+          <Link to="/" aria-label="Dailo 홈" className="inline-block">
+            <img src="/dailo_logo_nobg.png" alt="Dailo" className="h-10 w-auto object-contain mx-auto mb-2 dark:brightness-200" />
+          </Link>
           <p className="text-sm text-slate-400 dark:text-slate-500">나만의 생활 관리 대시보드</p>
         </div>
 
+        {!config.signupOpen && (
+          <div className="mb-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 text-sm px-4 py-3" role="status">
+            지금은 새 가입을 잠시 받지 않아요. 나중에 다시 찾아 주세요.
+          </div>
+        )}
         <div className="bg-white dark:bg-dark-card rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-none p-6 sm:p-8">
           <h1 className="text-xl font-bold text-slate-900 dark:text-dark-text mb-6">회원가입</h1>
 
@@ -120,7 +130,7 @@ export const SignupPage = () => {
 
             {serverError && <p role="alert" className="text-sm text-red-500 dark:text-red-400 font-medium">{serverError}</p>}
 
-            <button type="submit" disabled={loading}
+            <button type="submit" disabled={loading || !config.signupOpen}
               className="w-full py-3 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors mt-2">
               {loading ? '가입 중...' : '가입하기'}
             </button>

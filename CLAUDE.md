@@ -40,6 +40,7 @@ dailo                      # /Users/user/Desktop/workspace/Dailo 로 이동
 - 비밀값(DB 비밀번호·JWT 키·API 키)은 application.yml(커밋 금지, 예시는 application.yml.example) 또는 환경변수에만 — 코드 기본값·application.properties·CLAUDE.md에 쓰지 말 것 (저장소 public)
 - git add/commit/push는 자동 실행 금지 — 개발자가 직접 하거나("`ship`/`dcommit` 실행해줘"처럼) 명시적으로 요청했을 때만 진행
 - 새 SPA 페이지 추가 시 SpaController + SecurityConfig 두 곳 모두 경로 추가 필수
+- 주소 구조(2026-12-16): `/` 대표 홈페이지(공개) · `/my` 서비스 대시보드(로그인 후 첫 화면) · `/admin/*` 관리자(role=ADMIN) — 각 CLAUDE.md '대표 홈페이지 · 관리자'
 - DB 스키마 변경은 Flyway 마이그레이션 파일로만 (2026-11-05~, ddl-auto=validate) — backend CLAUDE.md 'DB 마이그레이션'
 - CI(2026-11-05): `.github/workflows/ci.yml` — push(main·EJY)·PR마다 백엔드 `./mvnw test`(빈 MariaDB 10.11 + Flyway) + 프론트 test·`CI=true` build
   → CI=true 빌드는 ESLint 경고도 실패 처리 — 로컬 `npm run build`에서 경고 없게 유지

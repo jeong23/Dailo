@@ -39,12 +39,21 @@ public class SecurityConfig {
                         // SSE(SseEmitter) 비동기 재디스패치 — 최초 요청에서 이미 인증됨. JWT 필터는 ASYNC 디스패치에서 다시 돌지 않아 막으면 스트림이 403으로 끊김
                         .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/members").permitAll()
+                        // 대표 홈페이지용 공개 API (공지·설정) — 읽기만
+                        .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
+                        // 관리자 페이지 API — member.role=ADMIN만
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/",
                                 "/index.html",
                                 "/login",
                                 "/signup",
+                                "/my",
+                                "/notices",
+                                "/notices/*",
+                                "/admin",
+                                "/admin/*",
                                 "/expenses",
                                 "/fixed-costs",
                                 "/report",

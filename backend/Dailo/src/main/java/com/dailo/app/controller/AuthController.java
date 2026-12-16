@@ -39,9 +39,10 @@ public class AuthController {
             memberService.restore(userDetails.getMemberId());
         }
         String token = jwtUtil.generateToken(userDetails.getMemberId(), userDetails.getUsername());
+        memberService.touchLogin(userDetails.getMemberId());
 
         return ResponseEntity.ok(ApiResponse.ok(
-                new AuthDto.LoginResponse(token, userDetails.getMemberId(), userDetails.getName(), userDetails.getSalaryDay())
+                new AuthDto.LoginResponse(token, userDetails.getMemberId(), userDetails.getName(), userDetails.getSalaryDay(), userDetails.isAdmin())
         ));
     }
 
@@ -53,7 +54,7 @@ public class AuthController {
         }
         String token = jwtUtil.generateToken(userDetails.getMemberId(), userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.ok(
-                new AuthDto.LoginResponse(token, userDetails.getMemberId(), userDetails.getName(), userDetails.getSalaryDay())
+                new AuthDto.LoginResponse(token, userDetails.getMemberId(), userDetails.getName(), userDetails.getSalaryDay(), userDetails.isAdmin())
         ));
     }
 }

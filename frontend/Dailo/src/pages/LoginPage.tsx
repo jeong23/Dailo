@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { markActivity, takeLogoutReason } from '../utils/session';
+import { usePublicConfig } from '../api/site';
 
 // "2026-12-03T11:20:00" → "2026년 12월 3일"
 const formatPurgeDate = (iso: string) => {
@@ -18,14 +19,13 @@ export const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   // 탈퇴 유예 중 계정 — 서버가 비밀번호 확인 후 409로 알려줌. 복구하면 restore:true로 다시 로그인
   const [withdrawnUntil, setWithdrawnUntil] = useState<string | null>(null);
-  // 자동 로그아웃으로 왔으면 이유 안내 (한 번 읽고 지움)
-  const [notice] = useState(() => {
-    const reason = takeLogoutReason();
-    if (reason === 'timeout') return '1시간 동안 사용하지 않아 자동 로그아웃됐어요. 다시 로그인해 주세요.';
-    if (reason === 'expired') return '로그인이 만료됐어요. 다시 로그인해 주세요.';
-    if (reason === 'withdrawn') return '탈퇴 처리됐어요. 30일 안에 다시 로그인하면 계정을 복구할 수 있어요.';
-    return '';
-  });
+  // 자동 로그아웃으로 왔으면 이유 안내 (한 번 읽고 지움). 시간은 관리자 설정(자동 로그아웃 시간)
+  const config = usePublicConfig();
+  const [reason] = useState(() => takeLogoutReason());
+  const notice = reason === 'timeout' ? `${config.idleMinutes}분 동안 사용하지 않아 자동 로그아웃됐어요. 다시 로그인해 주세요.`
+    : reason === 'expired' ? '로그인이 만료됐어요. 다시 로그인해 주세요.'
+    : reason === 'withdrawn' ? '탈퇴 처리됐어요. 30일 안에 다시 로그인하면 계정을 복구할 수 있어요.'
+    : '';
 
   const login = async (restore = false) => {
     setError('');
@@ -33,15 +33,17 @@ export const LoginPage = () => {
 
     try {
       const res = await api.post('/auth/login', { username: username.trim(), password, restore });
-      const { token, memberId, name, salaryDay } = res.data.data;
+      const { token, memberId, name, salaryDay, admin } = res.data.data;
 
       localStorage.setItem('token', token);
       localStorage.setItem('memberId', String(memberId));
       localStorage.setItem('memberName', name);
       localStorage.setItem('salaryDay', String(salaryDay ?? 25));
+      localStorage.setItem('isAdmin', String(!!admin));
       markActivity();
 
-      navigate('/', { replace: true });
+      // 서비스 첫 화면 = 마이페이지(/my). 대표 홈페이지는 /
+      navigate('/my', { replace: true });
     } catch (err: any) {
       const status = err?.response?.status;
       const withdrawn = err?.response?.data?.data;
@@ -66,11 +68,13 @@ export const LoginPage = () => {
       <div className="w-full max-w-sm">
         {/* 로고 */}
         <div className="text-center mb-8">
-          <img
-            src="/dailo_logo_nobg.png"
-            alt="Dailo"
-            className="h-10 w-auto object-contain mx-auto mb-2 dark:brightness-200"
-          />
+          <Link to="/" aria-label="Dailo 홈" className="inline-block">
+            <img
+              src="/dailo_logo_nobg.png"
+              alt="Dailo"
+              className="h-10 w-auto object-contain mx-auto mb-2 dark:brightness-200"
+            />
+          </Link>
           <p className="text-sm text-slate-400 dark:text-slate-500">나만의 생활 관리 대시보드</p>
         </div>
 
@@ -168,12 +172,19 @@ export const LoginPage = () => {
           </form>
 
           <p className="mt-5 text-center text-sm text-slate-500 dark:text-slate-400">
-            계정이 없나요?{' '}
-            <Link to="/signup" className="inline-flex items-center min-h-[44px] font-semibold text-primary-600 dark:text-primary-400 hover:underline">
-              회원가입
-            </Link>
+            {config.signupOpen ? (
+              <>
+                계정이 없나요?{' '}
+                <Link to="/signup" className="inline-flex items-center min-h-[44px] font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+                  회원가입
+                </Link>
+              </>
+            ) : <span className="inline-flex items-center min-h-[44px]">지금은 새 가입을 잠시 받지 않아요.</span>}
           </p>
         </div>
+        <p className="mt-6 text-center">
+          <Link to="/" className="inline-flex items-center min-h-[44px] text-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">← Dailo 홈으로</Link>
+        </p>
       </div>
     </div>
   );

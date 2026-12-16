@@ -102,6 +102,12 @@ public class MemberService {
         return purgeAt(member.getDeletedAt());
     }
 
+    // 로그인 성공 시각 기록 — 관리자 대시보드 '최근 7일 접속'
+    @Transactional
+    public void touchLogin(Long memberId) {
+        memberRepository.findById(memberId).ifPresent(Member::touchLogin);
+    }
+
     @Transactional
     public void restore(Long memberId) {
         memberRepository.findById(memberId).ifPresent(Member::restore);

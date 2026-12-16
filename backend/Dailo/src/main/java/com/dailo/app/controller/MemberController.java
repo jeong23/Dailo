@@ -19,10 +19,14 @@ import java.time.LocalDateTime;
 public class MemberController {
 
     private final MemberService memberService;
+    private final com.dailo.app.service.AppSettingService settingService;
 
-    // 회원가입 — SecurityConfig에서 permitAll
+    // 회원가입 — SecurityConfig에서 permitAll. 관리자 '회원가입 받기'가 꺼져 있으면 막음
     @PostMapping
     public ResponseEntity<ApiResponse<MemberResponseDto>> create(@RequestBody MemberRequestDto request) {
+        if (!settingService.signupOpen()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiResponse.error("지금은 회원가입을 받지 않아요. 나중에 다시 시도해 주세요."));
+        }
         MemberResponseDto response = memberService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("회원이 생성되었습니다.", response));

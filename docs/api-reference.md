@@ -84,3 +84,17 @@
 - GET        /api/workouts/bookmarks             (종목명 문자열 배열)
 - POST       /api/workouts/bookmarks             body {exerciseName} — 중복 저장 안 됨, 갱신된 목록 반환
 - DELETE     /api/workouts/bookmarks?exerciseName=   — 갱신된 목록 반환
+
+### 대표 홈페이지 공개 API (2026-12-16, 로그인 불필요 — GET만)
+- GET        /api/public/config                  {idleMinutes, signupOpen} — 홈페이지·로그인·세션 타이머
+- GET        /api/public/notices?limit=&popup=   게시된 공지 (popup=true면 앱 팝업용 최근 3개)
+- GET        /api/public/notices/{id}            게시된 공지 1개 (비공개면 400)
+
+### 관리자 API (2026-12-16, /api/admin/** = member.role ADMIN만 — 아니면 403)
+- GET        /api/admin/dashboard                회원 KPI·6개월 가입·기능별 전체 기록 수·최근 가입·최근 이력·설정
+- GET        /api/admin/members?q=&status=all|active|withdrawn|admin   계정 정보만 (금융 데이터 없음)
+- GET/POST   /api/admin/notices                  body {category NOTICE|UPDATE|EVENT, title≤100, body≤5000, pinned, published, popup}
+- PUT/DELETE /api/admin/notices/{id}
+- GET        /api/admin/settings                 [{key, label, description, value, type, min, max, updatedAt}]
+- PUT        /api/admin/settings/{key}           body {value, reason(필수)} — idle_minutes 5~60 / signup_open true|false, 같은 값이면 400
+- GET        /api/admin/logs?limit=              변경 이력 (최대 500)

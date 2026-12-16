@@ -5,6 +5,7 @@ import { useEscapeKey } from '../hooks/useEscapeKey';
 import { InstallPrompt } from './InstallPrompt';
 import { SessionTimeout } from './SessionTimeout';
 import { SalaryDaySync } from './SalaryDaySync';
+import { NoticePopup } from './NoticePopup';
 import { useTheme } from '../utils/theme';
 import { NavIcon, NavIconName } from './NavIcon';
 
@@ -16,7 +17,7 @@ const NAV_GROUPS = [
   {
     label: '가계부',
     items: [
-      { path: '/',               label: '대시보드',    icon: 'dashboard' as NavIconName },
+      { path: '/my',             label: '대시보드',    icon: 'dashboard' as NavIconName },
       { path: '/expenses',       label: '지출 / 수입', icon: 'card' as NavIconName },
       { path: '/fixed-costs',    label: '고정비',      icon: 'repeat' as NavIconName },
       { path: '/report',         label: '리포트',      icon: 'report' as NavIconName },
@@ -47,7 +48,7 @@ const NAV_GROUPS = [
 
 // 모바일(폴드 커버 화면 포함) 하단 탭 — 자주 쓰는 4개 + 전체 메뉴(드로어)
 const BOTTOM_TABS = [
-  { path: '/',         label: '홈',     icon: 'dashboard' as NavIconName },
+  { path: '/my',       label: '홈',     icon: 'dashboard' as NavIconName },
   { path: '/expenses', label: '지출',   icon: 'card' as NavIconName },
   { path: '/todo',     label: '플래너', icon: 'checklist' as NavIconName },
   { path: '/running',  label: '운동',   icon: 'activity' as NavIconName },
@@ -93,7 +94,7 @@ export const Layout = ({ children }: LayoutProps) => {
   };
 
   const isActive = (path: string) => {
-    if (path === '/') return location.pathname === '/';
+    if (path === '/my') return location.pathname === '/my';
     if (path === '/invest') return location.pathname === '/invest';
     return location.pathname.startsWith(path);
   };
@@ -104,7 +105,7 @@ export const Layout = ({ children }: LayoutProps) => {
       {/* 로고 + 접기 버튼 */}
       <div className={`flex items-center h-14 flex-shrink-0 border-b border-slate-100 dark:border-dark-border ${collapsed ? 'justify-center px-0' : 'px-4 justify-between'}`}>
         {!collapsed && (
-          <Link to="/" onClick={() => setSidebarOpen(false)}>
+          <Link to="/my" onClick={() => setSidebarOpen(false)}>
             <img
               src="/dailo_logo_nobg.png"
               alt="Dailo"
@@ -114,7 +115,7 @@ export const Layout = ({ children }: LayoutProps) => {
           </Link>
         )}
         {rail ? (
-          <Link to="/" aria-label="대시보드">
+          <Link to="/my" aria-label="대시보드">
             <img src="/dailo_logo_nobg.png" alt="Dailo" className="h-6 w-auto object-contain"
               style={isDark ? { filter: 'brightness(2)' } : undefined} />
           </Link>
@@ -237,6 +238,32 @@ export const Layout = ({ children }: LayoutProps) => {
           {!collapsed && <span>화면 설정</span>}
         </Link>
 
+        {/* 관리자 페이지 — member.role=ADMIN만 (서버가 /api/admin/** 권한 확인, 이 링크는 표시용) */}
+        {localStorage.getItem('isAdmin') === 'true' && (
+          <Link
+            to="/admin"
+            title={collapsed ? '관리자' : undefined}
+            className={`flex items-center gap-2.5 w-full px-3 min-h-[40px] rounded-xl text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors ${collapsed ? 'justify-center' : ''}`}
+          >
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
+            </svg>
+            {!collapsed && <span>관리자</span>}
+          </Link>
+        )}
+
+        {/* 대표 홈페이지 */}
+        <Link
+          to="/"
+          title={collapsed ? 'Dailo 홈' : undefined}
+          className={`flex items-center gap-2.5 w-full px-3 min-h-[40px] rounded-xl text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors ${collapsed ? 'justify-center' : ''}`}
+        >
+          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 11l9-7 9 7M5 10v10h14V10" />
+          </svg>
+          {!collapsed && <span>Dailo 홈</span>}
+        </Link>
+
         {/* 로그아웃 */}
         <button
           onClick={logout}
@@ -277,7 +304,7 @@ export const Layout = ({ children }: LayoutProps) => {
       <div className="flex flex-col flex-1 min-w-0">
         {/* 모바일 상단 바 */}
         <header className="md:hidden flex items-center justify-between pl-4 pr-2 h-12 pt-[env(safe-area-inset-top)] box-content border-b border-slate-100 dark:border-dark-border bg-white/90 dark:bg-dark-card/90 backdrop-blur flex-shrink-0">
-          <Link to="/" aria-label="대시보드">
+          <Link to="/my" aria-label="대시보드">
             <img src="/dailo_logo_nobg.png" alt="Dailo" className="h-6 w-auto object-contain"
               style={isDark ? { filter: 'brightness(2)' } : undefined} />
           </Link>
@@ -327,6 +354,7 @@ export const Layout = ({ children }: LayoutProps) => {
       <InstallPrompt />
       <SessionTimeout />
       <SalaryDaySync />
+      <NoticePopup />
     </div>
   );
 };

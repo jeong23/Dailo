@@ -27,7 +27,7 @@
     }
   ],
   "id": "/",
-  "start_url": "/",
+  "start_url": "/my",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
