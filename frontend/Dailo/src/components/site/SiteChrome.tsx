@@ -106,7 +106,7 @@ export const SiteFooter = () => (
       <div className="min-w-0">
         <img src="/dailo_logo_nobg.png" alt="Dailo" className="h-7 w-auto object-contain" style={{ filter: 'brightness(0) invert(1)' }} />
         <p className="mt-4 text-sm leading-relaxed max-w-xs">
-          돈의 흐름, 하루의 계획, 몸의 기록을 한곳에. 매일 조금씩 정리되는 나의 일상 관리 앱.
+          돈의 흐름, 하루의 계획, 운동 기록을 한곳에. 매일 조금씩 정리되는 나의 일상 관리 앱.
         </p>
       </div>
       <div>

@@ -56,7 +56,7 @@ const FEATURES = [
   },
   {
     key: 'fitness', label: '운동 · 습관', emoji: '🏃',
-    title: '몸의 기록도 같은 앱에서',
+    title: '운동 기록도 같은 앱에서',
     points: ['러닝 거리·시간을 넣으면 페이스 자동 계산, 지도에 위치 표시', '웨이트는 세트·무게·횟수, 지난 기록 비교와 휴식 타이머', '습관 체크는 잔디처럼 쌓이고 연속 기록이 보여요'],
     Mock: FitnessMock,
   },
@@ -284,7 +284,7 @@ export const LandingPage = () => {
   useReveal();
 
   useEffect(() => {
-    document.title = 'Dailo — 돈, 하루, 몸을 한 곳에서';
+    document.title = 'Dailo — 돈, 하루, 운동을 한 곳에서';
     fetchNotices(3).then(setNotices).catch(() => setNotices([]));
   }, []);
 
@@ -309,12 +309,12 @@ export const LandingPage = () => {
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />가계부 · 자산 · 플래너 · 운동
             </p>
             <h1 className="mt-6 text-[2.5rem] leading-[1.15] sm:text-6xl font-extrabold tracking-tight animate-rise-in [animation-delay:80ms]">
-              돈, 하루, 몸.<br />
+              돈, 하루, 운동.<br />
               <span className="bg-gradient-to-r from-primary-300 via-sky-300 to-emerald-300 bg-clip-text text-transparent">한 곳에서 정리돼요</span>
             </h1>
             <p className="mt-6 text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0 animate-rise-in [animation-delay:160ms]">
               월급날에 맞춰 돌아가는 가계부, 쌓인 자산과 이번 달 투자 할 일,{' '}<br className="hidden sm:block" />
-              Big 3 플래너와 운동 기록까지. 흩어진 앱 대신 Dailo 하나로.
+              Big 3 플래너와 러닝·웨이트 기록까지. 흩어진 앱 대신 Dailo 하나로.
             </p>
             <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start animate-rise-in [animation-delay:240ms]">
               <Link to={startCta.to} className="inline-flex items-center justify-center gap-2 min-h-[52px] px-7 rounded-2xl bg-primary-500 hover:bg-primary-400 text-white font-bold text-base shadow-xl shadow-primary-500/30 transition-colors">
