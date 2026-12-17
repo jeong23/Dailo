@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { markActivity, takeLogoutReason } from '../utils/session';
 import { usePublicConfig } from '../api/site';
+import { LogoutNotice } from '../components/LogoutNotice';
 
 // "2026-12-03T11:20:00" → "2026년 12월 3일"
 const formatPurgeDate = (iso: string) => {
@@ -21,11 +22,10 @@ export const LoginPage = () => {
   const [withdrawnUntil, setWithdrawnUntil] = useState<string | null>(null);
   // 자동 로그아웃으로 왔으면 이유 안내 (한 번 읽고 지움). 시간은 관리자 설정(자동 로그아웃 시간)
   const config = usePublicConfig();
-  const [reason] = useState(() => takeLogoutReason());
-  const notice = reason === 'timeout' ? `${config.idleMinutes}분 동안 사용하지 않아 자동 로그아웃됐어요. 다시 로그인해 주세요.`
-    : reason === 'expired' ? '로그인이 만료됐어요. 다시 로그인해 주세요.'
-    : reason === 'withdrawn' ? '탈퇴 처리됐어요. 30일 안에 다시 로그인하면 계정을 복구할 수 있어요.'
-    : '';
+  // 안내는 디자인 창(LogoutNotice)으로 한 번 — 닫으면 다시 안 뜸
+  const [reason, setReason] = useState(() => takeLogoutReason());
+  const usernameRef = useRef<HTMLInputElement>(null);
+  const closeNotice = useCallback(() => { setReason(null); usernameRef.current?.focus(); }, []);
 
   const login = async (restore = false) => {
     setError('');
@@ -82,11 +82,6 @@ export const LoginPage = () => {
         <div className="bg-white dark:bg-dark-card rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-none p-8">
           <h1 className="text-xl font-bold text-slate-900 dark:text-dark-text mb-6">로그인</h1>
 
-          {notice && !error && !withdrawnUntil && (
-            <p role="status" className="mb-5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm font-medium text-amber-700 dark:text-amber-300">
-              {notice}
-            </p>
-          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
@@ -94,6 +89,7 @@ export const LoginPage = () => {
                 아이디
               </label>
               <input
+                ref={usernameRef}
                 type="text"
                 value={username}
                 onChange={e => setUsername(e.target.value)}
@@ -186,6 +182,7 @@ export const LoginPage = () => {
           <Link to="/" className="inline-flex items-center min-h-[44px] text-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">← Dailo 홈으로</Link>
         </p>
       </div>
+      {reason && <LogoutNotice reason={reason} idleMinutes={config.idleMinutes} onClose={closeNotice} />}
     </div>
   );
 };

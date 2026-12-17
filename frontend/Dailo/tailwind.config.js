@@ -27,6 +27,8 @@ module.exports = {
         'rise-in': { from: { opacity: '0', transform: 'translateY(12px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
         'slide-in': { from: { transform: 'translateX(-100%)' }, to: { transform: 'translateX(0)' } },
         'pop': { '0%': { transform: 'scale(1)' }, '40%': { transform: 'scale(1.18)' }, '100%': { transform: 'scale(1)' } },
+        // 시장 지표 값이 바뀔 때 잠깐 배경이 깜빡임 (MarketStrip)
+        'tick': { '0%': { backgroundColor: 'var(--tick-color)' }, '100%': { backgroundColor: 'transparent' } },
       },
       animation: {
         'sheet-up': 'sheet-up 0.32s cubic-bezier(0.32, 0.72, 0, 1)',
@@ -34,6 +36,7 @@ module.exports = {
         'rise-in': 'rise-in 0.4s cubic-bezier(0.32, 0.72, 0, 1) both',
         'pop': 'pop 0.28s ease-out',
         'slide-in': 'slide-in 0.25s cubic-bezier(0.32, 0.72, 0, 1)',
+        'tick': 'tick 1.2s ease-out',
       },
     },
   },

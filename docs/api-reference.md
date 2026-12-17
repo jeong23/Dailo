@@ -56,6 +56,7 @@
 - PUT/DELETE /api/habits/{id}
 - GET        /api/habits/logs?year=YYYY&month=MM
 - POST       /api/habits/logs
+- GET        /api/invest/quotes/market            ← 시장 지표 5개 {available, items:[{key KOSPI|NASDAQ|SP500|USDKRW|US10Y, name, value, change, changeRate, unit PT|KRW|PCT, marketOpen, tradedAt, stale}], fetchedAt} — 네이버 금융, 회원 공통 30초 캐시, 실패한 지표는 이전 값 stale=true
 - GET/POST   /api/invest/setting
 - PUT        /api/invest/setting/rebalance-style {style: THEME|VALUE, profitTakePct 0~100} — 테마 안 종목 고르기 (VALUE = 손해 큰 종목 우선 + 수익 실현), null = 기존 값 유지
 - PUT        /api/invest/setting/rebalance-mode  {enabled} — 목표 비중 맞추기 켜기/끄기 (응답 SettingResponse, rebalanceMode·rebalanceModeChosen 포함)

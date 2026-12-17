@@ -354,3 +354,7 @@ com.dailo.app
   → 변경은 AdminService.changeSetting: 사유 필수, 같은 값 400, admin_log에 '이전 → 새 값' (테스트 AdminSettingTest)
 - 관리자 대시보드 이용 현황은 AdminService.USAGE_TABLES 고정 목록의 전체 COUNT — 회원별 금융 데이터는 관리자 API로 내보내지 않음
 - 로그인 응답 LoginResponse.admin(boolean) — 프론트 메뉴 표시용
+
+## 시장 지표 (2026-12-17)
+- MarketIndexClient(네이버 polling 지수 API + m.stock front-api 환율·국채) → MarketIndexService 30초 캐시(회원 공통, synchronized), 실패한 지표는 이전 값 stale
+- quote.naver.enabled=false면 available=false. 공식 API 아님 — 형식 바뀌면 parse가 null → 테스트 MarketIndexTest에 실제 응답 샘플

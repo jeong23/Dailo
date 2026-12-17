@@ -12,6 +12,7 @@ import { rebalanceByTheme } from '../utils/themeRebalance';
 import { Blocker, PickStyle, ThemeBreakdown, ThemeTodo, themeColor } from '../components/invest/ThemePanels';
 import { Toast, useToast } from '../components/Toast';
 import { useConfirm } from '../components/ConfirmDialog';
+import { MarketStrip } from '../components/MarketStrip';
 
 interface DashHolding {
   recordId: number; holdingId: number; ticker: string; stockCode: string | null;
@@ -213,7 +214,9 @@ const ACTION_STYLE: Record<'BUY' | 'SELL', { label: string; chip: string; text: 
   SELL: { label: '매도', chip: 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400', text: 'text-blue-500' },
 };
 
+// 시장 지표(MarketStrip)는 헤더 바로 아래 — 로딩·빈 화면·지난 달에서도 같이 보임
 const PageHeader = ({ right }: { right?: React.ReactNode }) => (
+  <>
   <div className="flex items-end justify-between flex-wrap gap-3">
     <div>
       <p className="text-xs font-medium text-slate-400 dark:text-slate-500 mb-1">포트폴리오 현황</p>
@@ -232,6 +235,8 @@ const PageHeader = ({ right }: { right?: React.ReactNode }) => (
       </Link>
     </div>
   </div>
+  <MarketStrip />
+  </>
 );
 
 export const InvestDashboardPage = () => {

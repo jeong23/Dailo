@@ -212,6 +212,7 @@ src/
   → 활동은 localStorage 'lastActivity'(탭 공유, 15초 스로틀), 55분부터 카운트다운 시트, 60분 endSession('timeout') → 로그인 화면 안내 문구
   → 토큰 남은 시간 30분 미만이면 /auth/refresh — 서버 토큰도 1시간이라 둘 다 같이 바꿔야 함(IDLE_LIMIT_MS ↔ JwtUtil.EXPIRATION_MS)
   → 로그아웃은 항상 endSession()/logout() — localStorage 키를 직접 지우지 말 것. 401은 axios 인터셉터가 endSession('expired')
+  → 로그인 화면 안내는 components/LogoutNotice 디자인 창(2026-12-17, mineholdings idle-notice 참고) — 사유(timeout·expired·withdrawn)별 아이콘·문구, 한 번 읽고 지움(takeLogoutReason), 닫으면 아이디 칸 포커스. 배너로 되돌리지 말 것
 
 ## 대표 홈페이지 · 관리자 페이지 (2026-12-16 — mineholdings 구조 참고)
 - `/` = LandingPage(공개), 서비스 대시보드는 `/my` — 앱 안 '홈' 링크·로고·로그인 후 이동은 전부 /my. 나머지 서비스 경로는 그대로
@@ -319,6 +320,9 @@ src/
 - 상단 grid는 `grid-cols-1` 필수 — 빠지면 모바일에서 암묵적 auto 열이 콘텐츠 폭만큼 늘어나 가로 스크롤 생김
 - 현재가/이달 납입 입력은 계좌 단위 바텀시트(sheetAccId), 저장은 Promise.allSettled + 실패 개수 토스트
 
+- 시장 지표(2026-12-17): components/MarketStrip — PageHeader 안이라 로딩·빈 화면·지난 달에도 보임. GET /invest/quotes/market 30초 폴링(탭 숨기면 멈춤), 값 바뀌면 animate-tick 깜빡임
+  → 코스피·나스닥·S&P 500·원/달러(하나은행 고시)·미국 10년물. 금리는 대비를 %p로, 기준 시각은 한국 시간. 색은 상승 rose / 하락 blue
+  → 배치 2열(마지막 칸 2칸 차지) → sm 3열 → xl 5열 — lg 5열은 사이드바 때문에 등락률이 잘렸음
 - 실시간 시세: `hooks/useLiveQuotes.ts` (SSE를 fetch 스트림으로 읽음 — EventSource는 Authorization 헤더 불가) → applyLiveQuotes로 현재가·평가금액·손익·비중 재계산
   → **이번 달·다음 달 이후 화면에만** 적용(isLive — 지난 달은 저장된 현재가), 종목코드(stockCode) 있는 종목만, 헤더 LiveBadge: 실시간 / 네이버 시세 · 20초(status.provider==='NAVER', KIS 키 없을 때) / 장 마감·종가 기준 / 시세 연결 중 / 수동 현재가
 - 할 일 카드 제목 옆 '?'(2026-11-04): ThemePanels RecommendExplain — 이번 plan 결과로 ①테마 비중(지금→목표→실행 후, 산/안 산 이유) ②계좌별 쓸 돈 ③테마 안 종목 고르기(종목 하나뿐 / 손해순) + 넘친 테마의 손해 종목을 왜 안 사는지 ④팔기 이유
